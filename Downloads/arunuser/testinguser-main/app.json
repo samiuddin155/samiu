@@ -1,0 +1,76 @@
+{
+  "expo": {
+    "name": "Roqet-app",
+    "slug": "user-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/roqetlogo.jpg",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "scheme": "roqet-app",
+    "splash": {
+      "image": "./assets/images/roqetlogo.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.roqet.roqetapp",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/roqetlogo.jpg",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyDHN3SH_ODlqnHcU9Blvv2pLpnDNkg03lU"
+        }
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/roqetlogo.jpg"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": "https://project-a9dff482.dev.kiki.dev"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/roqetlogo.jpg",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      "expo-font",
+      "expo-web-browser",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": "https://project-a9dff482.dev.kiki.dev"
+      },
+      "eas": {
+        "projectId": "84f24d0c-26df-4cec-afe7-d75952191729"
+      },
+      "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_dXNlZnVsLWZsYW1pbmdvLTQxLmNsZXJrLmFjY291bnRzLmRldiQ",
+      "EXPO_PUBLIC_SOCKET_URL": "https://testsocketio-roqet.up.railway.app",
+      "EXPO_PUBLIC_API_URL": "https://bike-taxi-production.up.railway.app",
+      "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY": "AIzaSyDHN3SH_ODlqnHcU9Blvv2pLpnDNkg03lU"
+    }
+  }
+}

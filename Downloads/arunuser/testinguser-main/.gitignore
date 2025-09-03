@@ -1,0 +1,92 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+.env
+
+# typescript
+*.tsbuildinfo
+
+# Windows system files and directories
+NTUSER.DAT*
+ntuser.*
+desktop.ini
+*.log
+*.tmp
+*.temp
+
+# Windows user directories
+Desktop/
+Documents/
+Downloads/
+Pictures/
+Music/
+Videos/
+Favorites/
+Links/
+Contacts/
+Searches/
+"Saved Games/"
+"Recorded Calls/"
+OneDrive/
+AppData/
+"3D Objects/"
+Apple/
+IntelGraphicsProfiles/
+
+# Development tools and configs
+.vscode/
+.cursor/
+.codeium/
+.void-editor/
+.config/
+.ollama/
+.skiko/
+.th-client/
+.android/
+.gradle/
+.m2/
+.idlerc/
+.lesshst
+.node_repl_history
+.bash_history
+.gitconfig
+.emulator_console_auth_token
+
+# Other project directories
+ApkProjects/
+certificate-generator/
+driver-app/
+testinguser/
+package-lock.json
+battery-report.html
+
