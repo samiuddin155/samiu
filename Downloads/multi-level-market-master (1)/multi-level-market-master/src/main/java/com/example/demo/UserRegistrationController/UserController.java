@@ -49,17 +49,52 @@ public class UserController {
      @Autowired
      private ItemRepository itemRepository;
     
+    @GetMapping("/test")
+    public ResponseEntity<?> testEndpoint() {
+        System.out.println("=== TEST ENDPOINT CALLED ===");
+        return ResponseEntity.ok(Collections.singletonMap("message", "Test endpoint working!"));
+    }
+
+    @GetMapping("/ping")
+    public ResponseEntity<?> pingEndpoint() {
+        System.out.println("=== PING ENDPOINT CALLED ===");
+        return ResponseEntity.ok(Collections.singletonMap("message", "Pong!"));
+    }
+
+    @GetMapping("/debug")
+    public ResponseEntity<?> debugEndpoint() {
+        System.out.println("=== DEBUG ENDPOINT CALLED ===");
+        Map<String, Object> debugInfo = new HashMap<>();
+        debugInfo.put("message", "Debug endpoint working!");
+        debugInfo.put("timestamp", System.currentTimeMillis());
+        debugInfo.put("endpoint", "/api/users/debug");
+        return ResponseEntity.ok(debugInfo);
+    }
+
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody RegisterRequest request) {
-        Users user = new Users();
-        user.setName(request.getName());
-        user.setEmail(request.getEmail());
-        user.setPhoneNumber(request.getPhoneNumber());
-        user.setPassword(request.getPassword());
-          user.setReferredByCode(request.getReferredByCode());
+        System.out.println("=== REGISTER ENDPOINT CALLED ===");
+        System.out.println("Request received: " + request);
+        
+        try {
+            Users user = new Users();
+            user.setName(request.getName());
+            user.setEmail(request.getEmail());
+            user.setPhoneNumber(request.getPhoneNumber());
+            user.setPassword(request.getPassword());
+            user.setReferredByCode(request.getReferredByCode());
 
-        String message = registrationService.registerOrSendOtp(user);
-        return ResponseEntity.ok(Collections.singletonMap("message", message));
+            System.out.println("User object created: " + user);
+            
+            String message = registrationService.registerOrSendOtp(user);
+            System.out.println("Registration service response: " + message);
+            
+            return ResponseEntity.ok(Collections.singletonMap("message", message));
+        } catch (Exception e) {
+            System.err.println("Error in register endpoint: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(Collections.singletonMap("error", "Internal server error: " + e.getMessage()));
+        }
     }
 
 

@@ -9,7 +9,9 @@ import org.springframework.context.annotation.Bean;
 public class MultiLevelMarketApplication {
 
     public static void main(String[] args) {
+        System.out.println("=== STARTING MULTI-LEVEL MARKET APPLICATION ===");
         SpringApplication.run(MultiLevelMarketApplication.class, args);
+        System.out.println("=== APPLICATION STARTED SUCCESSFULLY ===");
         System.out.println("Hello world");
     }
 
