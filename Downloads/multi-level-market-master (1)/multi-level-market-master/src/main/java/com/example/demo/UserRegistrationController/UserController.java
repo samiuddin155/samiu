@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
+import org.springframework.mail.SimpleMailMessage;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -48,6 +50,9 @@ public class UserController {
      
      @Autowired
      private ItemRepository itemRepository;
+     
+     @Autowired
+     private org.springframework.mail.javamail.JavaMailSender mailSender;
     
     @GetMapping("/test")
     public ResponseEntity<?> testEndpoint() {
@@ -71,12 +76,65 @@ public class UserController {
         return ResponseEntity.ok(debugInfo);
     }
 
+    @PostMapping("/test-register")
+    public ResponseEntity<?> testRegisterEndpoint(@RequestBody RegisterRequest request) {
+        System.out.println("=== TEST REGISTER ENDPOINT CALLED ===");
+        System.out.println("Request received: " + request);
+        
+        try {
+            // Just validate the request without sending email
+            if (request.getName() == null || request.getName().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Name is required"));
+            }
+            if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Email is required"));
+            }
+            if (request.getPhoneNumber() == null || request.getPhoneNumber().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Phone number is required"));
+            }
+            if (request.getPassword() == null || request.getPassword().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Password is required"));
+            }
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "Test registration validation successful!");
+            response.put("name", request.getName());
+            response.put("email", request.getEmail());
+            response.put("phoneNumber", request.getPhoneNumber());
+            response.put("status", "VALIDATED");
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            System.err.println("Error in test register endpoint: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(Collections.singletonMap("error", "Test registration failed: " + e.getMessage()));
+        }
+    }
+
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody RegisterRequest request) {
         System.out.println("=== REGISTER ENDPOINT CALLED ===");
         System.out.println("Request received: " + request);
         
         try {
+            // Validate request
+            if (request == null) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Request body cannot be null"));
+            }
+            
+            if (request.getName() == null || request.getName().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Name is required"));
+            }
+            if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Email is required"));
+            }
+            if (request.getPhoneNumber() == null || request.getPhoneNumber().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Phone number is required"));
+            }
+            if (request.getPassword() == null || request.getPassword().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Password is required"));
+            }
+            
             Users user = new Users();
             user.setName(request.getName());
             user.setEmail(request.getEmail());
@@ -262,6 +320,36 @@ public class UserController {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error updating item: " + e.getMessage());
+        }
+    }
+    
+    // Test email functionality
+    @PostMapping("/test-email")
+    public ResponseEntity<?> testEmail(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        if (email == null || email.trim().isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .body(Collections.singletonMap("error", "Email is required"));
+        }
+
+        try {
+            // Generate test OTP
+            String testOtp = String.format("%06d", new Random().nextInt(999999));
+            
+            // Send test email
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setTo(email);
+            message.setSubject("Test Email - OTP Verification");
+            message.setText("This is a test email to verify email functionality.\n\nYour test OTP is: " + testOtp + "\n\nThis is just for testing purposes.");
+            
+            mailSender.send(message);
+            
+            return ResponseEntity.ok(Collections.singletonMap("message", "Test email sent successfully to: " + email));
+        } catch (Exception e) {
+            System.err.println("Failed to send test email: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(500)
+                    .body(Collections.singletonMap("error", "Failed to send test email: " + e.getMessage()));
         }
     }
 

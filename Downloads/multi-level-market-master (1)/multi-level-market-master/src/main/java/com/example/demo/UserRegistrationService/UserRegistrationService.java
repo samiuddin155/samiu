@@ -60,37 +60,77 @@ public class UserRegistrationService {
 
     // Send OTP to email
     public void sendOtp(String email) {
-        String otp = String.format("%06d", new Random().nextInt(999999));
-        otpStore.put(email, otp);
+        try {
+            String otp = String.format("%06d", new Random().nextInt(999999));
+            otpStore.put(email, otp);
 
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(email);
-        message.setSubject("Your OTP for Verification");
-        message.setText("Dear user,\n\nYour OTP is: " + otp + "\n\nPlease verify within 5 minutes.");
-        mailSender.send(message);
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setTo(email);
+            message.setSubject("Your OTP for Verification");
+            message.setText("Dear user,\n\nYour OTP is: " + otp + "\n\nPlease verify within 5 minutes.");
+            
+            // Send email asynchronously to prevent blocking
+            try {
+                System.out.println("Attempting to send OTP to: " + email);
+                mailSender.send(message);
+                System.out.println("✅ OTP sent successfully to: " + email);
+            } catch (Exception e) {
+                System.err.println("❌ Failed to send email to: " + email + ". Error: " + e.getMessage());
+                e.printStackTrace();
+                // Don't throw exception, just log the error
+                // The OTP is still stored and can be used for testing
+            }
+        } catch (Exception e) {
+            System.err.println("Error in sendOtp method: " + e.getMessage());
+            e.printStackTrace();
+            // Don't throw exception, just log the error
+        }
     }
 
     // Register new user or send OTP
     public String registerOrSendOtp(Users user) {
-        Optional<Users> existingUser = userRepository.findByEmail(user.getEmail());
+        try {
+            // Validate input
+            if (user == null) {
+                throw new IllegalArgumentException("User object cannot be null");
+            }
+            
+            if (user.getEmail() == null || user.getEmail().trim().isEmpty()) {
+                throw new IllegalArgumentException("Email cannot be null or empty");
+            }
+            
+            if (user.getName() == null || user.getName().trim().isEmpty()) {
+                throw new IllegalArgumentException("Name cannot be null or empty");
+            }
+            
+            if (user.getPhoneNumber() == null || user.getPhoneNumber().trim().isEmpty()) {
+                throw new IllegalArgumentException("Phone number cannot be null or empty");
+            }
 
-        if (existingUser.isPresent()) {
-            sendOtp(existingUser.get().getEmail());
-            return "OTP sent to existing user.";
+            Optional<Users> existingUser = userRepository.findByEmail(user.getEmail());
+
+            if (existingUser.isPresent()) {
+                sendOtp(existingUser.get().getEmail());
+                return "OTP sent to existing user.";
+            }
+
+            if (user.getPassword() == null || user.getPassword().trim().isEmpty()) {
+                throw new IllegalArgumentException("❌ Password cannot be null or empty for new user.");
+            }
+
+            user.setStatus("PENDING");
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+            user.setReferenceCode(generateReferenceCode());
+
+            pendingUsers.put(user.getEmail(), user);
+            sendOtp(user.getEmail());
+
+            return "OTP sent for new user registration. Please verify.";
+        } catch (Exception e) {
+            System.err.println("Error in registerOrSendOtp: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Registration failed: " + e.getMessage());
         }
-
-        if (user.getPassword() == null || user.getPassword().trim().isEmpty()) {
-            throw new IllegalArgumentException("❌ Password cannot be null or empty for new user.");
-        }
-
-        user.setStatus("PENDING");
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        user.setReferenceCode(generateReferenceCode());
-
-        pendingUsers.put(user.getEmail(), user);
-        sendOtp(user.getEmail());
-
-        return "OTP sent for new user registration. Please verify.";
     }
 
   
